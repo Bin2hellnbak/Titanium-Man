@@ -10,10 +10,11 @@ Shader "Iron Legacy/High Pass" {
     #pragma vertex vert
     #pragma fragment frag
     #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-    #pragma multi_compile_fragment _ _SHADOWS_SOFT
+    #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
     #pragma multi_compile_fog
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+    #include "SurfaceLight.hlsl"
     TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
     TEXTURE2D(_Sand); SAMPLER(sampler_Sand);
     float4 _Wicks[25], _QuayCycle;
@@ -108,16 +109,19 @@ Shader "Iron Legacy/High Pass" {
         float winter=smoothstep(154.,305.,p.x)*smoothstep(52.,105.,p.y+rock*13.);
         float snow=winter*smoothstep(.38,.78,n.y+.25*gravel);
         c=lerp(c,float3(.58,.70,.84)*(.85+.16*dust+.085*grit-.12*rut),snow);
-        // Subdue sharp highlights where the dark opening meets the sky.
+        // Rain collects in grit and tracks. Snow stays rough on sheltered ledges.
         float3 ambient=SampleSH(n);
-        float3 sun=ambient+key.color*(.16+.84*key.shadowAttenuation)*saturate(dot(n,key.direction));
         float d=distance(world,_WorldSpaceCameraPos);
         float soak=_QuayCycle.w*saturate(.35+.65*n.y)*(1-snow);
         c*=1.-soak*.32;
-        float3 reflection=reflect(normalize(world-_WorldSpaceCameraPos),n);
-        float sheen=pow(saturate(dot(reflection,key.direction)),51.)*key.shadowAttenuation;
-        c+=soak*(.018+.22*sheen)*saturate(gravel+.28);
-        float3 outdoor=MixFog(lerp(c*sun,unity_FogColor.rgb,.54*smoothstep(30.,270.,d)),i.fog);
+        float3 view=GetWorldSpaceNormalizeViewDir(world);
+        float wet=soak*saturate(.55+gravel+.3*rut);
+        float rough=lerp(.67+.26*saturate(grit+snow),.24,wet);
+        float3 direct=QuayDirect(n,view,key.direction,c,0.,rough);
+        float edge=pow(1.-saturate(dot(n,view)),5.);
+        float3 bounceSky=SampleSH(reflect(-view,n))*(.04+.54*edge)*wet;
+        float3 surface=c*ambient+bounceSky+direct*key.color*key.shadowAttenuation;
+        float3 outdoor=MixFog(lerp(surface,unity_FogColor.rgb,.24*smoothstep(65.,325.,d)),i.fog);
         if(p.z<1. && p.z>-320. && abs(p.x)<58.)
         {
             int index=clamp((int)round((-p.z-8.)/12.),0,24);

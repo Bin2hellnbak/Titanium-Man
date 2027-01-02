@@ -23,6 +23,7 @@ The newest unclaimed work is [here](https://github.com/Bin2hellnbak/Iron-Legacy/
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-060 · Coastal lighting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/113) | gider44p2 | Compare a fast turn and the storm skyline on two PCs with different Display preferences. |
 | [TM-054 · Lunar phases](https://github.com/Bin2hellnbak/Iron-Legacy/issues/106) | Bin2hellnbak (Codex) | Check the same phase from two PCs across nights and late joins. |
 | [TM-055 · Visible flight scrapes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/107) | Bin2hellnbak (Codex) | Check contact at speed. Loose sand blows off, water removes residue, wear lasts until repair. |
 | [TM-057 · Desert coast terrain gaps](https://github.com/Bin2hellnbak/Iron-Legacy/issues/109) | Bin2hellnbak (Codex) | Priority bug. Underwater near the desert, the ground appears missing but blocks the pilot. Match the visible shore to collision and test all world transitions for gaps in both directions. |

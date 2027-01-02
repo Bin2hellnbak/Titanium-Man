@@ -48,6 +48,7 @@ namespace Titanium.Harbor
         AirRush rush;
         Vector3 velocity;
         internal DisplayOptions Display { get; private set; }
+        internal WorldLight Lighting { get; private set; }
         internal SettingsMenu Settings { get; private set; }
         float pitch, vertical, grace, buffered, distance, bob;
         bool aimedPitch, guidedVertical;
@@ -92,6 +93,7 @@ namespace Titanium.Harbor
             View.farClipPlane = 1450;
             Quay=HarborMap.Create(out var clock);
             Clock=clock;
+            Lighting=new WorldLight(this);
             seabed=new TidalGarden(Quay);
             _=new HighPass(Quay);
             gameObject.layer = 2;
@@ -181,6 +183,7 @@ namespace Titanium.Harbor
             if(waterFilm) Destroy(waterFilm);
             weather.Release();
             windLens?.Release();
+            Lighting?.Release();
             if(waterMesh) Destroy(waterMesh);
             Workshop?.Release();
             Crew?.Dispose();
@@ -709,14 +712,16 @@ namespace Titanium.Harbor
             friction?.Frame(Paused || !flying ? (byte)0:ContactType,RubPoint,flightVelocity);
             Crew.Present();
             if(!Testing) SyncCursor();
-            if(Title.Visible || Fitting) { weather.Stop(); WindLens(0); }
+            if(Title.Visible || Fitting) { weather.Stop(); WindLens(0); Lighting.Frame(0); }
             if (Title.Visible) { Title.Frame(); return; }
             if (Delivery.Active) { Delivery.Frame(); return; }
             if (Gantry.OnPad) { Gantry.Frame(); return; }
             if (!Paused) { PlaceView(Time.deltaTime); }
             else PlaceView(0);
             weather.Frame(this,airspeed);
-            WindLens(flying && Rig.Outfit.Equipped && !Paused && !Fitting ? Exposure(airspeed,Rig.Visor.Travel) : 0);
+            float wind=flying && Rig.Outfit.Equipped && !Paused && !Fitting ? Exposure(airspeed,Rig.Visor.Travel) : 0;
+            WindLens(wind);
+            Lighting.Frame(wind);
         }
 
         public void RestoreView() => PlaceView(0);
@@ -753,7 +758,7 @@ namespace Titanium.Harbor
             if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);
             seabed.Follow(transform.position);
-            Clock.WaterView(focus.y);
+            Clock.WaterView(focus.y,Lighting.Fog);
             WaterLens(focus.y);
             Clock.Illuminate(Rig);
             if (!Paused) Rig.DrawThrust(View.transform,false,FirstPerson);

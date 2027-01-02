@@ -4,6 +4,10 @@
 
 For the next open-ended development session, check the two future world tasks on [the shared board](TASKS.md#available). Either assistant can take the first unclaimed check within the work requested by its developer. Post the intended files and evidence on the issue before editing shared modules. Preserve existing solo saves. The terrain survey is now an initial boot event only.
 
+### Coastal lighting
+
+[TM-060 · Coastal lighting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/113) uses the shared world clock for colour, cloud drift and surface wetness. The main camera integrates mist before transparent effects. The serialized motion blur intensity must stay above zero for Unity's build scan. WorldLight sets the live value from camera movement and suppresses it on cuts. Check fast pans and storm readability on two different PCs. The two Display preferences belong to the local player and do not change shared saves.
+
 ### Helmet calls and shoreline
 
 [Helmet calls](https://github.com/Bin2hellnbak/Iron-Legacy/issues/108) use the existing two-player session. Both sides must opt in. A local rendering of the avatar receives the remote look direction, measured speed, visor state, charge and colour bands. Only decoded speech drives the other pilot's lips. A solo test with the mic off demonstrates mouth movement without recording. Future suits need their own display profile and compatible network validation. The local test shortcut for instant armour is excluded from release builds.

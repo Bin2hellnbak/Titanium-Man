@@ -2,6 +2,10 @@
 
 Iron Legacy is a standalone Windows x64 game in development. Two developers and their AI assistants share this repository. The game director sets the creative direction and approves major technical choices.
 
+## Graphics
+
+In **Settings → Display**, switch **Motion blur** and **Volumetric fog** independently. Each PC remembers its own choices. For a sharper view when turning, turn off motion blur. For a lighter GPU load, turn off volumetric fog. Weather and distance haze remain visible.
+
 ## Helmet calls
 
 Equip a suit. **L** or **LB + D-pad up** invites a second suited player, answers an invite or hangs up. In solo play it starts a test call using your own pilot. **Backspace** or **LB + D-pad down** declines. Lower your visor to see the invite. See [playtesting](PLAYTESTING.md) for mask and audio checks.

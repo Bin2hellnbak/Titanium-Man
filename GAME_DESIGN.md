@@ -1,5 +1,9 @@
 # Iron Legacy game design
 
+## Coastal light
+
+The sky and sea mist follow the world clock. The same low sun catches coated metal, wet stone and tower glazing differently. Preserve readable silhouettes at dusk and the existing light cues underwater and inside the mountain. Keep first-person blur restrained and give each pilot local controls for blur and volumetric fog.
+
 ## Helmet link and shared worlds
 
 The caller sees the other pilot's animated face behind that pilot's own reversed instruments. Each pilot opts in. A raised mask permits an incoming ring but hides the invitation. Opening either mask interrupts video until both are closed. Closing the link restores the normal 32 m voice range. Existing voice permissions, mute and push-to-talk apply throughout.
