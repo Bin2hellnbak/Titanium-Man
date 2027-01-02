@@ -19,9 +19,10 @@ SubShader {
         #pragma vertex vert
         #pragma fragment frag
         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-        #pragma multi_compile_fragment _ _SHADOWS_SOFT
+        #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+    #include "SurfaceLight.hlsl"
         TEXTURE2D(_Scars); SAMPLER(sampler_Scars);
         TEXTURE2D(_Plate); SAMPLER(sampler_Plate);
         TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
@@ -287,6 +288,15 @@ SubShader {
                     liningColour+=half3(.012,.27,.72)*exp(-edge*.39)*smoothstep(.05,.15,t);
                 }
                 return half4(liningColour,1);
+            }
+            if (_Portrait < .5) {
+                half wet = _QuayCycle.w*saturate(.65+.35*n.y);
+                half finish = max(.2,rough*(1.-.32*wet));
+                half coatWeight = (.16+.35*wet)*metal;
+                half3 alloy = QuayDirect(n,v,sun.direction,paint,metal,finish);
+                half3 lacquer = QuayDirect(n,v,sun.direction,float3(0,0,0),0.,.205);
+                direct = sun.color*sun.shadowAttenuation*(alloy*(1.-coatWeight*(.04+.96*edge))+coatWeight*lacquer);
+                ambient *= lerp(half3(1,1,1), half3(.66,.74,.82),wet);
             }
             half3 colour = (ambient*lerp(1,.44,dark)+direct)*orm.r + glow;
             half inset = jointInset(mm);

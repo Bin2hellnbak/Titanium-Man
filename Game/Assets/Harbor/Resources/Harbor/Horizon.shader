@@ -1,5 +1,6 @@
 Shader "Iron Legacy/Horizon" {
-Properties { _MainTex ("Panorama",2D) = "white" {} }
+Properties { _MainTex ("Panorama",2D) = "white" {}
+ _CloudField ("Cloud field",2D) = "gray" {} }
 SubShader {
 Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" }
 Cull Off ZWrite Off
@@ -9,6 +10,8 @@ HLSLPROGRAM
 #pragma fragment frag
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+TEXTURE2D(_CloudField); SAMPLER(sampler_CloudField);
+float4 _CloudDrift;
 float4 _QuayCycle, _QuaySun, _StormLight, _StormCloud, _MoonPhase;
 struct V {float4 pos:SV_POSITION; float3 dir:TEXCOORD0;};
 V vert(float4 p:POSITION) {V o; o.pos=TransformObjectToHClip(p.xyz); o.dir=p.xyz; return o;}
@@ -22,6 +25,8 @@ half4 frag(V i):SV_Target {
  float3 sky=SAMPLE_TEXTURE2D_GRAD(_MainTex,sampler_MainTex,uv,dx,dy).rgb;
  float3 day=lerp(float3(.61,.735,.78),min(sky*1.1,5.),smoothstep(-.04,.24,d.y));
  float h=saturate(d.y);
+ float3 blue=lerp(float3(.70,.88,1.13),float3(.035,.19,.51),1-exp(-4.4*h));
+ day=lerp(day,blue,.44)+float3(.038,.074,.127)*smoothstep(.08,.63,h);
  float3 toward=normalize(_QuaySun.xyz);
  float alignment=dot(d,toward);
  float3 twilight=lerp(float3(1,.20,.052),float3(.098,.081,.24),smoothstep(0,.46,h));
@@ -56,8 +61,28 @@ half4 frag(V i):SV_Target {
  float3 moon=float3(.64,.78,1.)*rock*(.038+lit*(1.22+1.6*saturate(light)));
  colour=lerp(colour,moon,disc*_QuayCycle.z);
  colour+=float3(.46,.72,1.2)*(.22*exp(-14*arc)+.084*exp(-4*arc))*phase*_QuayCycle.z;
+ // A drifting bank below the high panorama. Use a second projection for
+ // torn edges, and sample towards the light for a silver lining.
+ float2 uvCloud=d.xz*.19/(h+.11)+_WorldSpaceCameraPos.xz*.00034+_CloudDrift.xy;
+ float2 detailUV=float2(uvCloud.y,-uvCloud.x)*4.+_CloudDrift.xy;
+ float detail=SAMPLE_TEXTURE2D(_CloudField,sampler_CloudField,detailUV).r;
+ float bank=SAMPLE_TEXTURE2D(_CloudField,sampler_CloudField,uvCloud).r+.32*(detail-.5);
+ float wall=SAMPLE_TEXTURE2D(_CloudField,sampler_CloudField,uvCloud+toward.xz*.026).r;
+ float cap=saturate(.49+(bank-wall)*3.5+.45*(detail-.5));
+ float edge=1.-smoothstep(.52,.69,bank);
+ float amount=smoothstep(.508,.66,bank)*smoothstep(.015,.22,h);
+ float3 cumulus=lerp(float3(.31,.43,.61),float3(1.38,1.49,1.64),cap);
+ float3 gold=lerp(float3(.154,.081,.133),float3(1.63,.49,.17),cap*cap);
+ float3 clouds=lerp(cumulus,float3(.016,.033,.066)*(.46+cap)*(.65+phase),_QuayCycle.x);
+ clouds=lerp(clouds,gold*(.45+.74*saturate(alignment)),_QuayCycle.y);
+ clouds+=edge*float3(1,.71,.39)*exp(-4.*separation)*2.25*(1.-_QuayCycle.z);
+ clouds+=edge*float3(.18,.26,.55)*exp(-5.*arc)*phase*_QuayCycle.z;
+ colour=lerp(colour,clouds,amount*.84);
  float cloud=saturate(.16+sqrt(saturate(sky.r))*.65+.19*sky.b);
  float3 cover=lerp(float3(.43,.51,.58),float3(.095,.126,.16)+.23*cloud,smoothstep(0,.46,h));
+ cover*=.59+.67*bank+.28*cap;
+ // Let the last low light catch the underside of the rain deck.
+ cover+=float3(.92,.262,.048)*exp(-3.1*separation)*_QuayCycle.y*(1.35-bank);
  cover*=1-.8*_QuayCycle.z;
  if(_StormLight.y>0.) {
    float3 source=_StormCloud.xyz-_WorldSpaceCameraPos;

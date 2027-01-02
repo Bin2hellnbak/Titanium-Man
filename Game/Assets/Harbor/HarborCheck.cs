@@ -342,6 +342,23 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));
             yield return null; yield return null;
             Expect(!screen.Sync,"controller toggles sync");
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            yield return PressOption(Key.DownArrow);
+            yield return PressOption(Key.DownArrow);
+            yield return PressOption(Key.LeftArrow);
+            Expect(!p.Lighting.Motion && p.Lighting.Fog,"motion blur independent");
+            yield return PressOption(Key.RightArrow);
+            yield return PressOption(Key.DownArrow);
+            yield return PressOption(Key.Enter);
+            Expect(p.Lighting.Motion && !p.Lighting.Fog,"mist independent");
+            yield return PressOption(Key.Enter);
+            var mist=Resources.Load<Shader>("Harbor/MarineAir");
+            Expect(p.Lighting.Fog && mist,"restore atmosphere");
+            if(SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                var blur=Shader.Find("Hidden/Universal Render Pipeline/CameraMotionBlur");
+                Expect(mist.isSupported && blur && blur.isSupported,"lighting shaders retained");
+            }
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.East));
             yield return null; yield return null;
             Expect(!settings.Visible && title.Selection==2 && title.Visible,"settings back to title");

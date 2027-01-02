@@ -1,5 +1,11 @@
 # Windows playtesting
 
+## Lighting and camera
+
+- From the quay, check the armour close up, then fly above the lighthouse toward the towers. Look for moving clouds, wet highlights, soft shadow transitions and mist that stops at buildings. Check night windows, the moon, lightning and cave lamps.
+- Under Display, change each effect independently and restart. Pan quickly, stop, switch views, enter the water and open the menu. Check that the helmet text stays legible and blur clears immediately. Turning off volumetric fog should retain weather haze.
+- Repeat with a second player using opposite settings. Check the same storm time and verify that neither player's settings change the other's view.
+
 ## Helmet link and flight
 
 - In solo play, equip armour at a completed pad. Close the faceplate and press L or LB + D-pad up. Look around and check that the reversed instruments stay aligned with the face. When voice input is off, a solo test uses simulated mouth motion. It never opens a microphone or webcam. The local inspection shortcut to equip instantly is absent from public releases.

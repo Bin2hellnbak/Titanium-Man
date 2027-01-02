@@ -11,6 +11,10 @@ SubShader {
  #pragma fragment frag
  #pragma multi_compile_fog
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+ #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+ #include "SurfaceLight.hlsl"
  TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
  CBUFFER_START(UnityPerMaterial)
  float4 _Tint;
@@ -77,9 +81,12 @@ SubShader {
     float3 reflection=lerp(float3(.076,.106,.135),min(sky+.18,2.),horizon)*_Tint.rgb;
     reflection*=lerp(float3(1,1,1),float3(.042,.068,.148),_QuayCycle.x);
     reflection+=float3(.21,.078,.034)*_QuayCycle.y*horizon;
-    float sun=pow(saturate(dot(r,_QuaySun.xyz)),460);
-    float fresnel=.46+.49*pow(1-facing,4);
-    float3 colour=reflection*(fresnel+key*.10)+interior*(1.26-fresnel)+sun*float3(2,1.6,1.15);
+    Light sun=GetMainLight(TransformWorldToShadowCoord(i.p));
+    float wet=_QuayCycle.w;
+    float rough=lerp(.25+.16*key,.19,wet);
+    float3 glint=QuayDirect(n,v,sun.direction,float3(0,0,0),0.,rough);
+    float fresnel=lerp(.36+.09*key+.06*wet,.97,pow(1.-saturate(facing),5.));
+    float3 colour=lerp(interior*1.29,reflection,fresnel)+glint*sun.color*sun.shadowAttenuation;
     float glass=lerp(.86,frame*(1-mullion*.89),detail)*lerp(.82,sill,.55+.45*detail);
     colour=lerp(float3(.024,.035,.047)*(1-.84*night),colour,glass);
     return half4(MixFog(colour,i.fog),1);

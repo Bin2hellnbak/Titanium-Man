@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- Updated suit, terrain and tower materials, moving clouds, longer soft shadows and weather-driven colour grading. Added coastal volumetric fog and motion blur, each with a separate Display setting.
+
 - Calls use the pilot model, existing voice preferences and mirrored visor instruments. Both players must opt in. Solo players can preview the link. Open faceplates interrupt video. Incoming callers ring quietly when the mask is up.
 - Takeoff clears sprint, the terrain survey fires once per fitting, and powered low passes stay in the flight pose. Contrails retain their original path and drift after cutoff.
 - Glancing contact lowers the armour to the surface and adds local abrasion, debris and a grinding sound. Speed dislodges sand. Water gradually washes sand and mud away while the gantry repairs physical damage.

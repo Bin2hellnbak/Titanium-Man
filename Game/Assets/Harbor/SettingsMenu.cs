@@ -22,7 +22,7 @@ namespace Titanium.Harbor
         static readonly string[] Titles={"Display","Audio","Key bindings","Jarvis"};
         static readonly string[] Groups={"Movement","Interaction","Suit & voice"};
         static readonly string[][] Rows={
-            new[]{"Window mode","Resolution","VSync","Game updates"},
+            new[]{"Window mode","Resolution","VSync","Game updates","Motion blur","Volumetric fog"},
             new[]{"Music","Sound effects","Your mic","Hear friend","Hear myself"},
             null,
             new[]{"Listen for commands","Fish Audio","Test voice","Local AI"}
@@ -68,6 +68,7 @@ namespace Titanium.Harbor
                 if(row==0)display.ToggleWindow();
                 if(row==1)display.Cycle(direction);
                 if(row==2)display.ToggleSync();
+                if(row==4 || row==5)player.Lighting.Toggle(row==4);
                 if(row==3 && confirm && player.Updater!=null && !player.Updater.Busy && !player.Updater.Checking)
                 {
                     if(player.Notice!=null)player.Updater.Install();else player.Updater.Retry();
@@ -147,6 +148,7 @@ namespace Titanium.Harbor
         {
             if(Tab==0)return i switch {
                 0=>display.Fullscreen?"Fullscreen":"Windowed",1=>display.Resolution,2=>display.Sync?"On":"Off",
+                4=>player.Lighting.Motion?"On":"Off",5=>player.Lighting.Fog?"On":"Off",
                 _=>player.Updater?.Busy==true?"Updating…":player.Updater?.Checking==true?"Checking…":
                     player.Notice==null?"Check for updates":"Update & restart"};
             var voice=player.Crew.Voice;
@@ -160,6 +162,8 @@ namespace Titanium.Harbor
                 0=>"F11 switches between fullscreen and windowed play.",
                 1=>"Auto follows your monitor. Windowed mode leaves space for the taskbar.",
                 2=>"Match the refresh rate of your display to reduce screen tearing.",
+                4=>"Add a short camera blur to fast movement and turns.",
+                5=>"Light shafts and low coastal mist. Switch off for a lighter GPU load.",
                 _=>player.Notice??player.Updater?.Status??"Check for a newer Windows version."};
             if(Tab==1)return player.Crew.Voice.SaveFailed?"Microphone choices could not be saved.":Selection switch{
                 0=>"Adjust the main menu soundtrack and gantry music.",
@@ -226,7 +230,7 @@ namespace Titanium.Harbor
                 string name=Tab==2?GameKeys.Names[group*7+i]:Rows[Tab][i];
                 Text(new(row.x+62,rowY,302,rowH),name,18,ink,true);
                 if(Tab==1 && i<2){Slider(row,i,ink);continue;}
-                bool arrows=Tab==0?i<3:Tab==1 || Tab==3 && i==0;
+                bool arrows=Tab==0?i!=3:Tab==1 || Tab==3 && i==0;
                 if(arrows)
                 {
                     Text(new(row.x+370,rowY,58,rowH),"‹",28,ink,true,true);

@@ -98,6 +98,10 @@ namespace Titanium.Harbor
             Shader.SetGlobalVector("_QuayCycle",new Vector4(1-day,dusk,Night,Rain));
             Shader.SetGlobalVector("_StormLight",new Vector4(Storm,Lightning,0,0));
             Shader.SetGlobalVector("_QuaySun",sun);
+            // Integer tile offsets make midnight wrap without a visible jump.
+            float drift=Seconds/Period;
+            Shader.SetGlobalVector("_CloudDrift",new Vector4(drift,-drift,0,0));
+            key.shadowStrength=Mathf.Lerp(.91f,.58f,Mathf.Max(Rain,Night*.62f));
 
             // Swap the shadow caster at the horizon while its intensity is zero.
             bool moon = sun.y < 0;
@@ -134,10 +138,11 @@ namespace Titanium.Harbor
         }
 
         Color air;
-        public void WaterView(float height)
+        public void WaterView(float height,bool volume=true)
         {
             float blend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(HarborWalk.Sea+.05f,HarborWalk.Sea-.48f,height));
-            RenderSettings.fogDensity=Mathf.Lerp(.00265f+.0035f*Rain+.002f*Storm,.086f,blend);
+            float density=volume ? .00156f+.00225f*Rain+.0016f*Storm : .00265f+.0035f*Rain+.002f*Storm;
+            RenderSettings.fogDensity=Mathf.Lerp(density,.086f,blend);
             RenderSettings.fogColor=Color.Lerp(air,new Color(.055f,.326f,.386f)*(1-.75f*Night),blend);
         }
 
@@ -159,6 +164,7 @@ namespace Titanium.Harbor
 
         public void Release()
         {
+            Shader.SetGlobalVector("_CloudDrift",Vector4.zero);
             Shader.SetGlobalVector("_QuayCycle",Vector4.zero);
             Shader.SetGlobalVector("_QuaySun",Vector4.zero);
             Shader.SetGlobalVector("_MoonPhase",Vector4.zero);
