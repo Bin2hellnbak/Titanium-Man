@@ -88,7 +88,7 @@ namespace Titanium.Harbor
             finish.SetFloat("_JetPower",0);
         }
 
-        public void Draw(Transform camera, float weight, float speed, float load, float time, float correction, FlightSurge surge)
+        public void Draw(Transform camera, float weight, float speed, float load, float time, float correction, FlightSurge surge,int occupied=0)
         {
             renderer.enabled = true;
             var viewer = root.InverseTransformPoint(camera.position);
@@ -118,8 +118,9 @@ namespace Titanium.Harbor
                 var basis = Quaternion.Inverse(root.rotation)*frame;
                 mouths[i]=centre;
                 bool wet=nozzle.y<HarborWalk.Sea;
-                streams?.Submit(i,camera,nozzle,axis,length,surge.Power,strength,wet);
-                if(wet)
+                bool firing=!boot && (occupied&(1<<(i-2)))!=0;
+                streams?.Submit(i,camera,nozzle,axis,length,firing?0:surge.Power,strength,wet);
+                if(wet || firing)
                 {
                     lights[i].w=0;
                     length=radius=0;

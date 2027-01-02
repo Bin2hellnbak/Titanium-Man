@@ -11,12 +11,14 @@ namespace Titanium.Harbor
         internal static readonly Key[] Defaults={
             Key.W,Key.S,Key.A,Key.D,Key.LeftShift,Key.Space,Key.LeftCtrl,
             Key.E,Key.Q,Key.B,Key.I,Key.V,Key.R,Key.F1,
-            Key.F,Key.H,Key.F2,Key.C,Key.G,Key.J,Key.K,Key.Z,Key.L
+            Key.F,Key.H,Key.F2,Key.C,Key.G,Key.J,Key.K,Key.Z,Key.L,
+            Key.U,Key.O,Key.X,Key.N,Key.M
         };
         internal static readonly string[] Names={
             "Move forward","Move back","Move left","Move right","Run / boost","Jump / rise / skip","Descend",
             "Interact / rotate right","Recall / rotate left","Blueprints","Inventory","Change view","Reset position","Field hints",
-            "Flight","Faceplate","Suit HUD","Shell colour","Trim colour","Type to Jarvis","Talk to Jarvis","Proximity chat","Helmet call / solo test"
+            "Flight","Faceplate","Suit HUD","Shell colour","Trim colour","Type to Jarvis","Talk to Jarvis","Proximity chat","Helmet call / solo test",
+            "Left repulsor","Right repulsor","Chest cannon","Microguns","Missile"
         };
         const string Slot="Arc.keyboard.1";
         static readonly Key[] map=new Key[512];
@@ -48,7 +50,7 @@ namespace Titanium.Harbor
             foreach(var k in Defaults)map[(int)k]=k;
             if(string.IsNullOrEmpty(text))return;
             var split=text.Split(',');
-            if(split.Length!=Defaults.Length && split.Length!=Defaults.Length-1)return;
+            if(split.Length!=Defaults.Length && split.Length!=23 && split.Length!=22)return;
             var seen=new System.Collections.Generic.HashSet<Key>();
             var read=new Key[split.Length];
             for(int i=0;i<split.Length;i++)
@@ -56,10 +58,13 @@ namespace Titanium.Harbor
                 if(!int.TryParse(split[i],out int key) || !Allowed((Key)key) || !seen.Add((Key)key))return;
                 read[i]=(Key)key;
             }
-            // Older profiles may already use L for a different action.
-            if(read.Length<Defaults.Length && seen.Contains(Key.L))
-                for(Key k=Key.A;k<=Key.Z;k++)
-                    if(Allowed(k) && !seen.Contains(k)){map[(int)Key.L]=k;break;}
+            // Keep every existing assignment, even if an old profile uses a new default.
+            for(int i=read.Length;i<Defaults.Length;i++)
+            {
+                if(seen.Add(Defaults[i]))continue;
+                for(Key k=Key.A;k<=Key.F10;k++)
+                    if(Allowed(k) && Array.IndexOf(Defaults,k)<0 && seen.Add(k)){map[(int)Defaults[i]]=k;break;}
+            }
             for(int i=0;i<read.Length;i++)map[(int)Defaults[i]]=read[i];
         }
         static bool Allowed(Key k)=> k>=Key.A && k<=Key.Z && k!=Key.T ||

@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- Added independent MK3 palm beams, a charged chest cannon, twin wrist microguns and guided missiles. Hosts can enable free PvP in Settings → Combat. Both players need this update to join the same session.
+
 - Updated suit, terrain and tower materials, moving clouds, longer soft shadows and weather-driven colour grading. Added coastal volumetric fog and motion blur, each with a separate Display setting.
 
 - Calls use the pilot model, existing voice preferences and mirrored visor instruments. Both players must opt in. Solo players can preview the link. Open faceplates interrupt video. Incoming callers ring quietly when the mask is up.

@@ -4,6 +4,10 @@
 
 For the next open-ended development session, check the two future world tasks on [the shared board](TASKS.md#available). Either assistant can take the first unclaimed check within the work requested by its developer. Post the intended files and evidence on the issue before editing shared modules. Preserve existing solo saves. The terrain survey is now an initial boot event only.
 
+### Suit weapons
+
+[TM-061 · Suit weapons](https://github.com/Bin2hellnbak/Iron-Legacy/issues/115) uses a host-controlled session flag and server-scored shield hits. Combat is off by default. PilotFrame carries current fire controls and a bounded aim offset while firing. Both builds need protocol 29. The unchanged landing packet omits weapon data. Effects use the existing audio mix and leave progression untouched. Use the [combat checklist](PLAYTESTING.md#suit-combat) for two-PC checks, especially under latency. The compact firing state can miss a very short shot under prolonged packet loss.
+
 ### Coastal lighting
 
 [TM-060 · Coastal lighting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/113) uses the shared world clock for colour, cloud drift and surface wetness. The main camera integrates mist before transparent effects. The serialized motion blur intensity must stay above zero for Unity's build scan. WorldLight sets the live value from camera movement and suppresses it on cuts. Check fast pans and storm readability on two different PCs. The two Display preferences belong to the local player and do not change shared saves.

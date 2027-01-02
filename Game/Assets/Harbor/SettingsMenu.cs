@@ -19,15 +19,16 @@ namespace Titanium.Harbor
         static readonly Color Cyan=ArcMenu.Cyan;
         static readonly Color Soft=new Color32(177,206,219,255);
         static readonly Color Gold=new Color32(255,191,96,255);
-        static readonly string[] Titles={"Display","Audio","Key bindings","Jarvis"};
+        static readonly string[] Titles={"Display","Audio","Key bindings","Jarvis","Combat"};
         static readonly string[] Groups={"Movement","Interaction","Suit & voice"};
         static readonly string[][] Rows={
             new[]{"Window mode","Resolution","VSync","Game updates","Motion blur","Volumetric fog"},
             new[]{"Music","Sound effects","Your mic","Hear friend","Hear myself"},
             null,
-            new[]{"Listen for commands","Fish Audio","Test voice","Local AI"}
+            new[]{"Listen for commands","Fish Audio","Test voice","Local AI"},
+            new[]{"Player vs player","Left repulsor","Right repulsor","Chest cannon","Microguns","Missile"}
         };
-        static readonly ArcMenu.Icon[] Icons={ArcMenu.Icon.Camera,ArcMenu.Icon.Crew,ArcMenu.Icon.Controls,ArcMenu.Icon.Call};
+        static readonly ArcMenu.Icon[] Icons={ArcMenu.Icon.Camera,ArcMenu.Icon.Crew,ArcMenu.Icon.Controls,ArcMenu.Icon.Call,ArcMenu.Icon.Power};
         int Count=>Tab==2?(group==2?8:7):Rows[Tab].Length;
         int Last=>Count+(Tab==2?2:0);
 
@@ -46,7 +47,7 @@ namespace Titanium.Harbor
         void Page(int page)
         {
             if(Tab==3)player.Assistant.EndPreview();
-            Tab=(page+4)%4;
+            Tab=(page+Titles.Length)%Titles.Length;
             group=Selection=0;
             capture=drag=-1;
             warning=null;
@@ -87,6 +88,12 @@ namespace Titanium.Harbor
                 if(row==Count) { group=(group+direction+3)%3; Selection=Count; }
                 else if(row==Count+1 && confirm) { GameKeys.Reset();warning="Default keys restored."; }
                 else if(confirm && row<Count) capture=group*7+row;
+            }
+            else if(Tab==4)
+            {
+                warning=null;
+                if(row==0 && confirm)player.Crew.SwitchPvp();
+                if(row>0 && confirm)capture=GameKeys.Defaults.Length-6+row;
             }
             else if(row<2 || confirm)player.Assistant.SetOption(row,direction);
         }
@@ -154,6 +161,12 @@ namespace Titanium.Harbor
             var voice=player.Crew.Voice;
             if(Tab==1)return i==2?voice.Choice:(i==3?voice.Hear:voice.HearSelf)?"On":"Off";
             if(Tab==2)return Capturing && Selection==i?"Press a key…":GameKeys.Name(GameKeys.Defaults[group*7+i]);
+            if(Tab==4)
+            {
+                if(i==0)return player.Crew.Pvp?"On":"Off";
+                if(Capturing && Selection==i)return "Press a key…";
+                return (i==1?"Left mouse   /   ":i==2?"Right mouse   /   ":"")+GameKeys.Name(GameKeys.Defaults[GameKeys.Defaults.Length-6+i]);
+            }
             return player.Assistant.Setting(i);
         }
         string Hint()
@@ -171,6 +184,12 @@ namespace Titanium.Harbor
                 4=>"Use headphones to prevent feedback when listening to your own voice.",
                 _=>"Voice is local in solo play and shared with nearby players in multiplayer."};
             if(Tab==2)return warning??(Capturing?"Press your new key or Esc to cancel.":"Choose an action to change its key. Left and right switch groups.");
+            if(Tab==4)return warning??(Capturing?"Press your new key or Esc to cancel.":Selection switch {
+                0=>player.Crew.Active && player.Crew.Hosting?"Host control. Turn on to allow damage between players in this session.":"Only the host can change PvP during a shared game.",
+                1 or 2=>"Hold either palm or both together. Select to change the keyboard shortcut.",
+                3=>"Hold to charge and fire. Release early to cancel.",
+                4=>"Hold for alternating bursts. Let go to cool the barrels.",
+                _=>"Aim at a pilot for a lock. Tap to launch. Select to change the key."});
             return player.Assistant.SettingHint(Mathf.Min(3,Selection));
         }
         void Slider(Rect row,int i,Color c)
@@ -205,7 +224,7 @@ namespace Titanium.Harbor
             Text(new(x,y+43,600,26),"I R O N    L E G A C Y     /     S Y S T E M",14,Cyan,true);
             Text(new(x-2,y+85,310,58),"Settings",44,Color.white,true);
             int open=-1,click=-1,direction=1;
-            for(int i=0;i<4;i++)
+            for(int i=0;i<Titles.Length;i++)
             {
                 Rect tab=new(x,y+188+i*70,287,56);
                 if(ArcMenu.Button(tab,Titles[i],Icons[i],i==Tab,18))open=i;
@@ -216,7 +235,7 @@ namespace Titanium.Harbor
             Fill(new(a-25,y+75,839,2),new Color(.26f,.77f,.93f,.57f));
             Fill(new(a-25,y+75,81,3),Cyan);
             Text(new(a+9,y+94,500,44),Titles[Tab],30,Color.white,true);
-            Text(new(a+495,y+105,283,25),Tab==2?"KEYBOARD     /     "+Groups[group].ToUpperInvariant():"0"+(Tab+1)+"    /    04",14,Cyan,true,true);
+            Text(new(a+495,y+105,283,25),Tab==2?"KEYBOARD     /     "+Groups[group].ToUpperInvariant():"0"+(Tab+1)+"    /    05",14,Cyan,true,true);
             float rowH=Tab==2?39:55,step=Tab==2?44:67;
             for(int i=0;i<Count;i++)
             {

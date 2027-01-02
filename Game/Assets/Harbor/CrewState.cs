@@ -8,6 +8,10 @@ namespace Titanium.Harbor
     public sealed class CrewState : NetworkBehaviour
     {
         internal const ulong Free = ulong.MaxValue;
+        internal readonly NetworkVariable<bool> Combat=new(false);
+        [Rpc(SendTo.NotServer, InvokePermission=RpcInvokePermission.Server)]
+        internal void ReportRpc(bool hitHost,byte remaining)=>session.Report(hitHost,remaining);
+
         internal readonly NetworkVariable<ulong> Owner = new(Free);
         internal struct SitePlan : INetworkSerializeByMemcpy, System.IEquatable<SitePlan>
         {

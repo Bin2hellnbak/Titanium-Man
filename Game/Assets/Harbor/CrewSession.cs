@@ -9,7 +9,7 @@ namespace Titanium.Harbor
 {
     // The main menu is the only entry into multiplayer. No service, socket,
     // transport or second rig is created just by playing solo.
-    sealed class CrewSession
+    sealed partial class CrewSession
     {
         internal const int TickRate=20;
         readonly HarborWalk pilot;
@@ -131,7 +131,7 @@ namespace Titanium.Harbor
             manager=root.AddComponent<NetworkManager>();
             manager.NetworkConfig=new NetworkConfig{
                 NetworkTransport=transport,EnableSceneManagement=false,TickRate=TickRate,
-                ProtocolVersion=28,ConnectionApproval=true,ConnectionData=Encoding.UTF8.GetBytes(pilot.BuildId)
+                ProtocolVersion=29,ConnectionApproval=true,ConnectionData=Encoding.UTF8.GetBytes(pilot.BuildId)
             };
             root.SetActive(true);
             manager.ConnectionApprovalCallback=Approve;
@@ -176,6 +176,7 @@ namespace Titanium.Harbor
             if(id!=guest) return;
             if(crew && crew.IsSpawned) crew.Depart(id);
             guest=CrewState.Free;
+            ClearCombat();
             Call.Reset();
             Voice.EndSession();
             other?.Hide();
@@ -190,6 +191,8 @@ namespace Titanium.Harbor
             Voice.EndSession();
             if(!Active && !Connecting) return;
             closing=true;
+            ClearCombat();
+            wasPvp=false;
             if(Active) pilot.Gantry.Cancel();
             if(Active && !Hosting) pilot.Workshop.Restore();
             Active=Hosting=Connecting=waiting=owns=false;
@@ -250,6 +253,7 @@ namespace Titanium.Harbor
                 Tell(Hosting ? "Hosting High Pass "+finder.Code+"   /   Waiting for a pilot" : "Joined High Pass");
             }
             if(!Active) return;
+            CheckMode();
             if(!Hosting && !crew.Site.Value.Equals(pilot.Workshop.Snapshot)) pilot.Workshop.Receive(crew.Site.Value);
             if(Hosting) finder.Poll(HasPeer);
             if(owns && pilot.Paused)

@@ -327,6 +327,10 @@ namespace Titanium.Harbor
             yield return PressOption(Key.Tab);
             Expect(settings.Tab==3,"Jarvis settings");
             yield return PressOption(Key.Tab);
+            Expect(settings.Tab==4,"combat settings");
+            yield return PressOption(Key.Enter);
+            Expect(!p.Crew.Pvp,"solo cannot enable PvP");
+            yield return PressOption(Key.Tab);
             Expect(settings.Tab==0 && settings.Selection==0,"back to display");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F11));
             yield return null; yield return null;
@@ -389,6 +393,7 @@ namespace Titanium.Harbor
             Expect(skin && skin.bones.Length==22 && skin.sharedMesh.vertexCount>10000,"skin");
             Expect(EyeCheck.Visible(skin,true),"street eyes");
             CheckArmholes(p.Rig);
+            WeaponCheck.Run(p,Expect);
             foreach (int hz in new[]{30,60,120}) Expect(EyeCheck.Timing(hz),"blink timing and glances "+hz);
             // A single long cap between cuff and finger once stretched across each palm.
             var mesh = skin.sharedMesh;

@@ -23,6 +23,7 @@ The newest unclaimed work is [here](https://github.com/Bin2hellnbak/Iron-Legacy/
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-061 · Suit weapons](https://github.com/Bin2hellnbak/Iron-Legacy/issues/115) | gider44p2 | Retest moving targets between two PCs, cover, missile lock, respawn and switching PvP off in combat. |
 | [TM-060 · Coastal lighting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/113) | gider44p2 | Compare a fast turn and the storm skyline on two PCs with different Display preferences. |
 | [TM-054 · Lunar phases](https://github.com/Bin2hellnbak/Iron-Legacy/issues/106) | Bin2hellnbak (Codex) | Check the same phase from two PCs across nights and late joins. |
 | [TM-055 · Visible flight scrapes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/107) | Bin2hellnbak (Codex) | Check contact at speed. Loose sand blows off, water removes residue, wear lasts until repair. |

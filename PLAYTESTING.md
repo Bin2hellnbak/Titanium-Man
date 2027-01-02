@@ -1,5 +1,11 @@
 # Windows playtesting
 
+## Suit combat
+
+- Check the new Combat page and key rebinding with an older profile. Equip the MK3. Fire each palm, then both, on foot and in flight. Confirm the attacking wrist stops emitting thrust. Pan across a wall, switch views and check for a clear sight line.
+- Cancel X before full charge, then hold to fire and check recovery. Heat the N microguns until they stop, cool and fire again. Tap M, check the trail and wait for reload. Verify typing, placing blueprints, pause, swimming and fitting block shots.
+- Use matching builds. Check no damage before the host enables PvP. Confirm the guest cannot change it. Trade hits through open space and behind solid cover. Check missile lock and impact while moving. Verify shield depletion, protected respawn and saved inventory. Turn PvP off during fire, then disconnect and reconnect.
+
 ## Lighting and camera
 
 - From the quay, check the armour close up, then fly above the lighthouse toward the towers. Look for moving clouds, wet highlights, soft shadow transitions and mist that stops at buildings. Check night windows, the moon, lightning and cave lamps.

@@ -1,5 +1,9 @@
 # Iron Legacy game design
 
+## Suit combat · TM-061
+
+The director requested independent repulsors, a chest cannon, microguns, missiles and a PvP setting for free attacks. The host enables combat once per session. Both pilots can then fire without invitations. Use a separate 100-point combat shield so PvP does not spend saved armour integrity or building materials. Cover stops shots, and defeated pilots get a short protected return to play. Pause and fitting interrupt firing.
+
 ## Coastal light
 
 The sky and sea mist follow the world clock. The same low sun catches coated metal, wet stone and tower glazing differently. Preserve readable silhouettes at dusk and the existing light cues underwater and inside the mountain. Keep first-person blur restrained and give each pilot local controls for blur and volumetric fog.

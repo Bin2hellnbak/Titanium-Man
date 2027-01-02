@@ -125,6 +125,50 @@ namespace Titanium.Harbor
                 GameKeys.Prompt("Enter   Confirm          Q   Back"),15,ArcMenu.Cyan,true);
         }
 
+        void Combat(float w,float h)
+        {
+            var gun=player.Weapons;
+            float x=w*.5f,y=h*.5f;
+            var crew=player.Crew;
+            bool hit=crew.Hit>Time.unscaledTime;
+            var cyan=ArcMenu.Cyan;
+            var danger=new Color(1,.32f,.12f);
+            if(crew.Pvp)
+            {
+                Fill(new(x-108,84,216,27),ink);
+                Fill(new(x-108,84,3,27),crew.Hurt>Time.unscaledTime?Color.white:danger);
+                Type(new(x-94,84,208,27),"PVP    "+crew.Shield+"   /   "+(crew.HasPeer?"RIVAL   "+crew.Rival:"WAITING"),15,amber,true);
+                Fill(new(x-108,111,216*crew.Shield/100f,3),cyan);
+            }
+            if(!player.Rig.Outfit.Equipped)return;
+            var tint=hit?Color.white:gun.Locked?danger:cyan;
+            float gap=gun.Locked?12:8;
+            for(int i=-1;i<=1;i+=2)
+            {
+                Fill(new(x+gap*i-3,y-1,6,2),tint);
+                Fill(new(x-1,y+gap*i-3,2,6),tint);
+            }
+            Fill(new(x-1,y-1,2,2),Color.white);
+            if(gun.Locked)Type(new(x+21,y-12,104,24),"LOCK",13,danger,true);
+            if(gun.Charge>0 || gun.Cooldown>0 || gun.Heat>0 || gun.Reload>0)
+            {
+                Meter(-1,gun.Charge>0?gun.Charge:1-gun.Cooldown/2.9f,cyan);
+                Meter(0,1-gun.Heat,amber);
+                Meter(1,1-gun.Reload/2.45f,danger);
+                void Meter(int column,float amount,Color c)
+                {
+                    float at=x-17+column*39;
+                    Fill(new(at,y+29,34,4),ink);
+                    Fill(new(at,y+29,34*amount,3),c);
+                }
+            }
+            if(Time.unscaledTime<manualUntil)
+            {
+                Fill(new(x-345,h-198,690,36),ink);
+                Type(new(x-329,h-198,668,36),GameKeys.Prompt("Mouse   Palms      Hold X   Cannon      N   Microguns      M   Missile      Esc   PvP settings"),15,cyan,true);
+            }
+        }
+
         void OnGUI()
         {
             if (player.Testing || player.Assistant.Typing) return;
@@ -181,6 +225,7 @@ namespace Titanium.Harbor
             }
             if(!player.Paused && !player.Fitting)
                 player.Workshop.Draw(w,h);
+            if(!player.Paused && !player.Fitting && !player.Workshop.Placing)Combat(w,h);
             if(visorOnly || player.Workshop.Placing) { GUI.matrix=Matrix4x4.identity; return; }
             if (player.Paused)
             {

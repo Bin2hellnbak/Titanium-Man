@@ -18,6 +18,7 @@ namespace Titanium.Harbor
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
         internal Workshop Workshop { get; private set; }
+        internal SuitWeapons Weapons {get;private set;}
         internal CrewSession Crew { get; private set; }
         internal float Bank => flightBank;
         internal byte FootSignal { get; private set; }
@@ -109,6 +110,7 @@ namespace Titanium.Harbor
             Falls = new FallSequence(this);
             menu = gameObject.AddComponent<HarborMenu>();
             Crew=new CrewSession(this);
+            Weapons=new SuitWeapons(this,Rig,false);
             Title=new MainMenu(this,menu);
             Gantry=new Mk3Gantry(this);
             Workshop=new Workshop(this);
@@ -135,6 +137,7 @@ namespace Titanium.Harbor
         internal void Restart(bool pass)
         {
             Workshop?.Cancel();
+            Weapons.Reset();
             Assistant.Guide.Clear();
             Choosing=false;
             Delivery?.Cancel();
@@ -161,6 +164,7 @@ namespace Titanium.Harbor
             pitch = InPass ? 0 : 9;
             aimedPitch = false;
             distance = 3.65f;
+            aimShoulder=0;
             Rig.Reset();
             Pause(false);
             PlaceView(.016f);
@@ -187,6 +191,7 @@ namespace Titanium.Harbor
             if(waterMesh) Destroy(waterMesh);
             Workshop?.Release();
             Crew?.Dispose();
+            Weapons?.Release();
             Delivery?.Release();
             Gantry?.Release();
             HelmetAudio.Listen(false,false,1);
@@ -348,6 +353,7 @@ namespace Titanium.Harbor
         }
 
         bool sealedForWater;
+        float aimShoulder;
         bool CheckSeal()
         {
             var face=Rig.Visor;
@@ -364,6 +370,7 @@ namespace Titanium.Harbor
 
         void Update()
         {
+            Weapons.BeginInput();
             Crew.Tick();
             Falls.Wear.Save();
             Rig.Outfit.FinishCapture();
@@ -465,6 +472,7 @@ namespace Titanium.Harbor
                 if(course.x*course.x+course.z*course.z>1)
                     Yaw=Mathf.MoveTowardsAngle(Yaw,Mathf.Atan2(course.x,course.z)*Mathf.Rad2Deg,100*dt);
             }
+            Weapons.Read(kb,mouse,dt);
             Simulate(Vector2.ClampMagnitude(keys + left, 1), fast, jump, dt, thrust, descend);
         }
 
@@ -474,6 +482,7 @@ namespace Titanium.Harbor
         {
             bool moving = wish.sqrMagnitude > .001f;
             float goal = moving ? Mathf.Atan2(wish.x, wish.z) * Mathf.Rad2Deg : heading;
+            if(Weapons.Aiming)goal=Yaw;
             float error = Mathf.DeltaAngle(heading, goal);
             if (Mathf.Abs(error) > 175 && Mathf.Abs(turnRate) > 30)
                 error = Mathf.Sign(turnRate) * (360 - Mathf.Abs(error));
@@ -693,6 +702,7 @@ namespace Titanium.Harbor
             Vector3 motion = (transform.position - before) / dt;
             MeasuredSpeed = motion.magnitude;
             float targetHeading = velocity.sqrMagnitude > .4f ? Mathf.Atan2(motion.x, motion.z) * Mathf.Rad2Deg : heading;
+            if(Weapons.Aiming)targetHeading=Yaw;
             float yawError = Mathf.DeltaAngle(heading, targetHeading);
             heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);
             turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(yawError / Mathf.Max(dt, .001f), -300, 300), dt * 2);
@@ -710,13 +720,14 @@ namespace Titanium.Harbor
             HelmetAudio.Listen(FirstPerson && !Title.Visible && !Paused,Rig.Outfit.Equipped,Rig.Visor.Travel);
             if(ContactType!=0)friction??=new ScrapeFX();
             friction?.Frame(Paused || !flying ? (byte)0:ContactType,RubPoint,flightVelocity);
+            if(Title.Visible || Fitting || Paused)Weapons.Stop();
             Crew.Present();
             if(!Testing) SyncCursor();
             if(Title.Visible || Fitting) { weather.Stop(); WindLens(0); Lighting.Frame(0); }
             if (Title.Visible) { Title.Frame(); return; }
             if (Delivery.Active) { Delivery.Frame(); return; }
             if (Gantry.OnPad) { Gantry.Frame(); return; }
-            if (!Paused) { PlaceView(Time.deltaTime); }
+            if (!Paused) { PlaceView(Time.deltaTime,true); }
             else PlaceView(0);
             weather.Frame(this,airspeed);
             float wind=flying && Rig.Outfit.Equipped && !Paused && !Fitting ? Exposure(airspeed,Rig.Visor.Travel) : 0;
@@ -726,7 +737,7 @@ namespace Titanium.Harbor
 
         public void RestoreView() => PlaceView(0);
 
-        void PlaceView(float dt)
+        void PlaceView(float dt,bool combat=false)
         {
             var surge = Rig.Surge;
             Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? Rig.Roll * (FirstPerson ? .045f : .15f) : 0);
@@ -741,7 +752,9 @@ namespace Titanium.Harbor
             }
             if (!FirstPerson)
             {
-                Vector3 boom = rot * new Vector3(.42f, 0, -3.65f - .32f * Rig.FlightBlend);
+                aimShoulder=Mathf.MoveTowards(aimShoulder,Weapons.Aiming?1:0,dt*5);
+                float aim=Mathf.SmoothStep(0,1,aimShoulder);
+                Vector3 boom = rot * new Vector3(.42f+.48f*aim, .28f*aim, -3.65f - .32f * Rig.FlightBlend+.36f*aim);
                 float desired = boom.magnitude;
                 if (Physics.SphereCast(focus, .19f, boom.normalized, out var contact, desired, 1, QueryTriggerInteraction.Ignore))
                     desired = Mathf.Max(.025f, contact.distance - .055f);
@@ -760,6 +773,7 @@ namespace Titanium.Harbor
             seabed.Follow(transform.position);
             Clock.WaterView(focus.y,Lighting.Fog);
             WaterLens(focus.y);
+            if(combat)Weapons.Local(dt);
             Clock.Illuminate(Rig);
             if (!Paused) Rig.DrawThrust(View.transform,false,FirstPerson);
         }

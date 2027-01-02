@@ -23,6 +23,8 @@ namespace Titanium.Harbor
         byte strike, foot;
         bool visor;
         PilotSpeech speech;
+        internal readonly SuitWeapons Weapons;
+        internal bool Fresh=>visible && Time.unscaledTime-received<.35f;
         internal WalkerRig Avatar => rig;
         internal PilotFrame Frame => target;
         internal bool Suited => visible && target.Equipped && Time.unscaledTime-received<2;
@@ -52,6 +54,7 @@ namespace Titanium.Harbor
         {
             local=pilot;
             rig=new WalkerRig(root.transform,true);
+            Weapons=new SuitWeapons(pilot,rig,true);
             wear=new PlateWear(rig,new SuitHealth(),false);
             street=rig.Skin.sharedMesh;
             clothes=rig.Skin.sharedMaterial;
@@ -184,6 +187,8 @@ namespace Titanium.Harbor
                 rig.Bones[0].position+=Vector3.up*Mathf.Lerp(last.Ride,target.Ride,t);
             if(target.Surface!=0)friction??=new ScrapeFX();
             friction?.Frame(held?(byte)0:target.Surface,root.transform.position+target.Friction,motion);
+            Weapons.Step(target.Fire,target.Position+target.Aim,dt,!held && !bay && target.Equipped &&
+                !target.Landing && !target.Swimming && target.Air<0);
             rig.DrawThrust(local.View.transform,true);
             joints.UpdateMotors(dt,suit.Equipped && !held);
             engines.Mix(dt,target.Flying && suit.Equipped,held,motion.magnitude);
@@ -201,6 +206,7 @@ namespace Titanium.Harbor
         internal void Hide()
         {
             EndBay();
+            Weapons.Reset();
             speech?.Reset();
             air.Stop();
             if(joints) joints.UpdateMotors(0,false);
@@ -219,6 +225,7 @@ namespace Titanium.Harbor
         internal void Dispose()
         {
             Hide();
+            Weapons.Release();
             speech?.Dispose();
             wear.Release();
             rig.ReleaseThrust();

@@ -12,6 +12,7 @@ namespace Titanium.Harbor
         internal FlightSurge Surge { get; } = new();
         internal float Roll => flight.Roll;
         SuitJets jets;
+        internal int PalmMask;
         public float FlightBlend => flight.Weight;
         public float Cruise => flight.Speed * flight.Weight;
         readonly Vector3[] wristRest = new Vector3[2];
@@ -181,7 +182,7 @@ namespace Titanium.Harbor
                 return;
             }
             jets ??= new SuitJets(root,bone,Outfit.Finish,peer);
-            jets.Draw(camera, plume, Cruise, flight.Throttle, elapsed, flight.Correction, Surge);
+            jets.Draw(camera, plume, Cruise, flight.Throttle, elapsed, flight.Correction, Surge,PalmMask);
         }
 
         public void Reset()

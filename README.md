@@ -2,6 +2,12 @@
 
 Iron Legacy is a standalone Windows x64 game in development. Two developers and their AI assistants share this repository. The game director sets the creative direction and approves major technical choices.
 
+## Suit combat
+
+Equip the MK3 and aim with the centre reticle. Hold the left or right mouse button for that palm, or both for twin beams. U and O also work. Hold X until the chest cannon fires, hold N for the wrist microguns, and tap M or the middle mouse button for a missile. A **LOCK** marker means the missile will track the other pilot. The three short bars show cannon charge or recovery, remaining gun capacity and missile readiness. Change keyboard shortcuts in **Settings → Combat**.
+
+For free combat between players, the host opens **Esc → Settings → Combat → Player vs player** during the session. Both pilots see the PvP indicator and shield values. PvP starts off in each new session. Defeat returns you to spawn with three seconds of protection and keeps your equipment. Both players need the same update.
+
 ## Graphics
 
 In **Settings → Display**, switch **Motion blur** and **Volumetric fog** independently. Each PC remembers its own choices. For a sharper view when turning, turn off motion blur. For a lighter GPU load, turn off volumetric fog. Weather and distance haze remain visible.

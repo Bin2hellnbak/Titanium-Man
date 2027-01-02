@@ -8,6 +8,8 @@ namespace Titanium.Harbor
     internal struct PilotFrame : INetworkSerializable
     {
         internal uint Number;
+        internal byte Fire;
+        internal Vector3 Aim;
         internal int WearRevision,Stamp;
         internal Vector3 Position, Motion;
         internal float Heading, Bank, Day, Bay, Air, Dive, Brace;
@@ -45,6 +47,8 @@ namespace Titanium.Harbor
         internal PilotFrame(HarborWalk p,uint number) : this()
         {
             Number=number;
+            Fire=p.Rig.Outfit.Equipped && !p.Paused && !p.Falls.Locked ? p.Weapons.Fire:(byte)0;
+            Aim=p.Weapons.Aim-p.transform.position;
             WearRevision=p.Falls.Wear.Revision;
             Stamp=p.Falls.Wear.Next(number);
             Position=p.transform.position;
@@ -80,7 +84,8 @@ namespace Titanium.Harbor
                 (p.Flying?8:0)|(p.Falls.Locked?16:0)|(p.Rig.Surge.Driving?32:0)|(p.Paused?64:0)|(p.Swimming?128:0));
         }
 
-        internal bool Valid => Position.sqrMagnitude<1e10f && Motion.sqrMagnitude<1e8f &&
+        internal bool Valid => Fire<=31 && (Fire==0 || Aim.sqrMagnitude<400*400 && Equipped && !Landing && !Paused) &&
+            Position.sqrMagnitude<1e10f && Motion.sqrMagnitude<1e8f &&
             Mathf.Abs(Vertical)<200 && Phase>=0 && Phase<=1 && (!Landing || Fall.Valid) &&
             Surface<=4 && Mathf.Abs(Ride)<1.3f && Friction.sqrMagnitude<12 &&
             Mathf.Abs(LookYaw)<=180 && Mathf.Abs(LookPitch)<=180 && Profile==MarkIIIDisplay.Id &&
@@ -121,10 +126,14 @@ namespace Titanium.Harbor
             if(s.IsReader){ LookYaw=pan-90; LookPitch=tilt-90; }
             if(!Landing && Equipped)
             {
+                s.SerializeValue(ref Fire);
+                if(Fire!=0)s.SerializeValue(ref Aim);
+                else if(s.IsReader)Aim=Vector3.zero;
                 s.SerializeValue(ref Sand);
                 s.SerializeValue(ref Mud);
                 s.SerializeValue(ref Instruments);
             }
+            else if(s.IsReader){Fire=0;Aim=Vector3.zero;}
             if(Flying && !Landing && Equipped)
             {
                 s.SerializeValue(ref Ride);
